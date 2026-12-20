@@ -2,6 +2,7 @@
 title = Phone Camera Pro AI
 package.name = phonecameraproai
 package.domain = com.flagshipcam
+p4a.branch = v2024.01.21
 
 source.dir = .
 source.include_exts = py,png,jpg,kv,atlas,onnx,json,cube
