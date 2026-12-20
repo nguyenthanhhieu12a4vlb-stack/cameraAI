@@ -12,6 +12,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Giai phong dung luong o dia
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL || true
+          df -h /
+
       - name: Set up Python 3.11
         uses: actions/setup-python@v5
         with:
@@ -45,7 +50,17 @@ jobs:
 
       - name: Lan 2 - Build Debug APK
         run: |
-          yes | buildozer -v android debug
+          set -o pipefail
+          yes | buildozer -v android debug 2>&1 | tee build.log
+
+      - name: In cuoi log khi loi
+        if: failure()
+        run: |
+          echo "===== 60 DONG CUOI ====="
+          tail -n 60 build.log
+          echo "===== CAC DONG LOI ====="
+          grep -n -i -E "error|failed|fatal|No space|Killed" build.log | tail -n 30
+          df -h /
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
