@@ -17,7 +17,7 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install Buildozer system dependencies
+      - name: Install system dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y \
@@ -30,7 +30,20 @@ jobs:
           pip install --upgrade pip
           pip install buildozer cython==0.29.36
 
-      - name: Build Debug APK
+      - name: Lan 1 - tai SDK (cho phep loi build-tools)
+        run: |
+          yes | buildozer -v android debug || true
+
+      - name: Cai build-tools on dinh
+        run: |
+          SDK=$HOME/.buildozer/android/platform/android-sdk
+          SM=$(find $SDK -name sdkmanager -type f | head -1)
+          echo "sdkmanager: $SM"
+          yes | $SM --sdk_root=$SDK --licenses || true
+          $SM --sdk_root=$SDK "build-tools;34.0.0" "platforms;android-34" "platform-tools"
+          ls $SDK/build-tools
+
+      - name: Lan 2 - Build Debug APK
         run: |
           yes | buildozer -v android debug
 
